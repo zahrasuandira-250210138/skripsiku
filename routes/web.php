@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PengajuanController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [PengajuanController::class, 'index'])
+    ->name('pengajuan.index');
