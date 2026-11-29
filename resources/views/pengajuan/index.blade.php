@@ -103,6 +103,8 @@
             background: white;
             padding: 25px;
             border-radius: 15px;
+            margin-bottom: 25px;
+            overflow-x: auto;
         }
 
         .content h2 {
@@ -118,6 +120,44 @@
             border-radius: 9px;
             text-decoration: none;
             margin-top: 15px;
+        }
+
+        .btn:hover {
+            background: #5145b8;
+        }
+
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f5f3ff;
+            color: #5145b8;
+        }
+
+        .status {
+            background: #fff3cd;
+            color: #856404;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
         }
 
         @media (max-width: 700px) {
@@ -143,9 +183,9 @@
 
     <div class="sidebar">
         <h2>🎓 SkripsiKu</h2>
-        <a href="#" class="active">🏠 Dashboard</a>
-        <a href="#">📝 Pengajuan Judul</a>
-        <a href="#">📚 Riwayat Pengajuan</a>
+        <a href="{{ route('pengajuan.index') }}" class="active">🏠 Dashboard</a>
+        <a href="{{ route('pengajuan.create') }}">📝 Pengajuan Judul</a>
+        <a href="{{ route('pengajuan.index') }}">📚 Riwayat Pengajuan</a>
         <a href="#">👤 Profil Mahasiswa</a>
     </div>
 
@@ -156,6 +196,12 @@
             <span>Mahasiswa</span>
         </div>
 
+        @if(session('success'))
+            <div class="success">
+                {{ session('success') }}
+            </div>
+        @endif
+
         <div class="welcome">
             <h2>Selamat Datang di SkripsiKu! 👋</h2>
             <p>Kelola pengajuan judul skripsimu dengan mudah melalui sistem ini.</p>
@@ -164,17 +210,17 @@
         <div class="cards">
             <div class="card">
                 <h3>Total Pengajuan</h3>
-                <p>0</p>
+                <p>{{ $pengajuans->count() }}</p>
             </div>
 
             <div class="card">
                 <h3>Menunggu Persetujuan</h3>
-                <p>0</p>
+                <p>{{ $pengajuans->where('status', 'Menunggu')->count() }}</p>
             </div>
 
             <div class="card">
                 <h3>Judul Disetujui</h3>
-                <p>0</p>
+                <p>{{ $pengajuans->where('status', 'Disetujui')->count() }}</p>
             </div>
         </div>
 
@@ -185,7 +231,47 @@
                 Dosen akan memeriksa dan memberikan keputusan atas pengajuanmu.
             </p>
 
-            <a href="#" class="btn">+ Ajukan Judul</a>
+            <a href="{{ route('pengajuan.create') }}" class="btn">
+                + Ajukan Judul
+            </a>
+        </div>
+
+        <div class="content">
+            <h2>Riwayat Pengajuan Judul</h2>
+
+            @if($pengajuans->count() > 0)
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Mahasiswa</th>
+                            <th>NIM</th>
+                            <th>Judul Skripsi</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach($pengajuans as $index => $pengajuan)
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td>{{ $pengajuan->nama_mahasiswa }}</td>
+                                <td>{{ $pengajuan->nim }}</td>
+                                <td>{{ $pengajuan->judul }}</td>
+                                <td>
+                                    <span class="status">
+                                        {{ $pengajuan->status }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+
+            @else
+                <p>Belum ada pengajuan judul skripsi.</p>
+            @endif
         </div>
 
     </div>
