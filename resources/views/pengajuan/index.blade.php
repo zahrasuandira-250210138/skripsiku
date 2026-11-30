@@ -126,6 +126,20 @@
             background: #5145b8;
         }
 
+        .btn-detail {
+            display: inline-block;
+            background: #74b9ff;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .btn-detail:hover {
+            background: #4b9de5;
+        }
+
         .success {
             background: #d1fae5;
             color: #065f46;
@@ -138,7 +152,7 @@
             width: 100%;
             border-collapse: collapse;
             margin-top: 15px;
-            min-width: 650px;
+            min-width: 750px;
         }
 
         th, td {
@@ -183,10 +197,22 @@
 
     <div class="sidebar">
         <h2>🎓 SkripsiKu</h2>
-        <a href="{{ route('pengajuan.index') }}" class="active">🏠 Dashboard</a>
-        <a href="{{ route('pengajuan.create') }}">📝 Pengajuan Judul</a>
-        <a href="{{ route('pengajuan.index') }}">📚 Riwayat Pengajuan</a>
-        <a href="#">👤 Profil Mahasiswa</a>
+
+        <a href="{{ route('pengajuan.index') }}" class="active">
+            🏠 Dashboard
+        </a>
+
+        <a href="{{ route('pengajuan.create') }}">
+            📝 Pengajuan Judul
+        </a>
+
+        <a href="{{ route('pengajuan.index') }}">
+            📚 Riwayat Pengajuan
+        </a>
+
+        <a href="#">
+            👤 Profil Mahasiswa
+        </a>
     </div>
 
     <div class="main">
@@ -204,10 +230,13 @@
 
         <div class="welcome">
             <h2>Selamat Datang di SkripsiKu! 👋</h2>
-            <p>Kelola pengajuan judul skripsimu dengan mudah melalui sistem ini.</p>
+            <p>
+                Kelola pengajuan judul skripsimu dengan mudah melalui sistem ini.
+            </p>
         </div>
 
         <div class="cards">
+
             <div class="card">
                 <h3>Total Pengajuan</h3>
                 <p>{{ $pengajuans->count() }}</p>
@@ -215,17 +244,24 @@
 
             <div class="card">
                 <h3>Menunggu Persetujuan</h3>
-                <p>{{ $pengajuans->where('status', 'Menunggu')->count() }}</p>
+                <p>
+                    {{ $pengajuans->where('status', 'Menunggu')->count() }}
+                </p>
             </div>
 
             <div class="card">
                 <h3>Judul Disetujui</h3>
-                <p>{{ $pengajuans->where('status', 'Disetujui')->count() }}</p>
+                <p>
+                    {{ $pengajuans->where('status', 'Disetujui')->count() }}
+                </p>
             </div>
+
         </div>
 
         <div class="content">
+
             <h2>Mulai Pengajuan Skripsi</h2>
+
             <p>
                 Silakan ajukan judul skripsi yang ingin kamu teliti.
                 Dosen akan memeriksa dan memberikan keputusan atas pengajuanmu.
@@ -234,9 +270,11 @@
             <a href="{{ route('pengajuan.create') }}" class="btn">
                 + Ajukan Judul
             </a>
+
         </div>
 
         <div class="content">
+
             <h2>Riwayat Pengajuan Judul</h2>
 
             @if($pengajuans->count() > 0)
@@ -249,29 +287,56 @@
                             <th>NIM</th>
                             <th>Judul Skripsi</th>
                             <th>Status</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
 
                     <tbody>
+
                         @foreach($pengajuans as $index => $pengajuan)
+
                             <tr>
                                 <td>{{ $index + 1 }}</td>
-                                <td>{{ $pengajuan->nama_mahasiswa }}</td>
-                                <td>{{ $pengajuan->nim }}</td>
-                                <td>{{ $pengajuan->judul }}</td>
+
+                                <td>
+                                    {{ $pengajuan->nama_mahasiswa }}
+                                </td>
+
+                                <td>
+                                    {{ $pengajuan->nim }}
+                                </td>
+
+                                <td>
+                                    {{ $pengajuan->judul }}
+                                </td>
+
                                 <td>
                                     <span class="status">
                                         {{ $pengajuan->status }}
                                     </span>
                                 </td>
+
+                                <td>
+                                    <a
+                                        href="{{ route('pengajuan.show', $pengajuan->id) }}"
+                                        class="btn-detail"
+                                    >
+                                        Detail
+                                    </a>
+                                </td>
                             </tr>
+
                         @endforeach
+
                     </tbody>
                 </table>
 
             @else
+
                 <p>Belum ada pengajuan judul skripsi.</p>
+
             @endif
+
         </div>
 
     </div>

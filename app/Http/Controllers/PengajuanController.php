@@ -7,7 +7,7 @@ use App\Models\Pengajuan;
 
 class PengajuanController extends Controller
 {
-    // Menampilkan halaman dashboard dan daftar pengajuan
+    // Menampilkan dashboard dan daftar pengajuan
     public function index()
     {
         $pengajuans = Pengajuan::latest()->get();
@@ -19,6 +19,16 @@ class PengajuanController extends Controller
     public function create()
     {
         return view('pengajuan.create');
+    }
+
+    // Menampilkan detail pengajuan
+    public function show($id)
+    {
+        $pengajuan = Pengajuan::findOrFail($id);
+
+        return view('pengajuan.show', [
+            'pengajuan' => $pengajuan
+        ]);
     }
 
     // Menyimpan pengajuan judul ke database
@@ -36,5 +46,22 @@ class PengajuanController extends Controller
         return redirect()
             ->route('pengajuan.index')
             ->with('success', 'Pengajuan judul berhasil dikirim!');
+    }
+
+    // Mengubah status pengajuan dan catatan dosen
+    public function updateStatus(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:Menunggu,Disetujui,Ditolak',
+            'catatan_dosen' => 'nullable|string',
+        ]);
+
+        $pengajuan = Pengajuan::findOrFail($id);
+
+        $pengajuan->update($validated);
+
+        return redirect()
+            ->route('pengajuan.show', $id)
+            ->with('success', 'Status pengajuan berhasil diperbarui!');
     }
 }
