@@ -228,9 +228,13 @@
 
     @php
         $user = auth()->user();
+
+        $isAdmin = $user->role === 'admin';
         $isDosen = $user->role === 'dosen';
+        $isMahasiswa = $user->role === 'mahasiswa';
     @endphp
 
+    <!-- Sidebar -->
     <div class="sidebar">
         <h2>🎓 SkripsiKu</h2>
 
@@ -238,14 +242,21 @@
             🏠 Dashboard
         </a>
 
-        @if(!$isDosen)
+        @if($isMahasiswa)
             <a href="{{ route('pengajuan.create') }}">
                 📝 Pengajuan Judul
             </a>
         @endif
 
         <a href="{{ route('pengajuan.index') }}">
-            📚 Riwayat Pengajuan
+            📚
+            @if($isAdmin)
+                Data Pengajuan
+            @elseif($isDosen)
+                Pengajuan Mahasiswa
+            @else
+                Riwayat Pengajuan
+            @endif
         </a>
 
         <a href="{{ route('profile.edit') }}">
@@ -254,36 +265,62 @@
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf
+
             <button type="submit" class="logout">
                 🚪 Logout
             </button>
         </form>
     </div>
 
+    <!-- Main Content -->
     <div class="main">
 
+        <!-- Header -->
         <div class="header">
-            <h1>Dashboard</h1>
+            <h1>
+                @if($isAdmin)
+                    Dashboard Admin
+                @elseif($isDosen)
+                    Dashboard Dosen
+                @else
+                    Dashboard Mahasiswa
+                @endif
+            </h1>
 
             <span class="role">
-                {{ $isDosen ? 'Dosen' : 'Mahasiswa' }}
+                @if($isAdmin)
+                    Admin
+                @elseif($isDosen)
+                    Dosen
+                @else
+                    Mahasiswa
+                @endif
             </span>
         </div>
 
+        <!-- Pesan Sukses -->
         @if(session('success'))
             <div class="success">
                 {{ session('success') }}
             </div>
         @endif
 
+        <!-- Welcome -->
         <div class="welcome">
             <h2>Selamat Datang, {{ $user->name }}! 👋</h2>
 
-            @if($isDosen)
+            @if($isAdmin)
+                <p>
+                    Selamat datang di panel Administrator SkripsiKu.
+                    Kelola pengguna dan pantau aktivitas sistem.
+                </p>
+
+            @elseif($isDosen)
                 <p>
                     Kelola dan periksa pengajuan judul skripsi
                     mahasiswa melalui sistem SkripsiKu.
                 </p>
+
             @else
                 <p>
                     Kelola pengajuan judul skripsimu dengan mudah
@@ -292,6 +329,7 @@
             @endif
         </div>
 
+        <!-- Statistik -->
         <div class="cards">
 
             <div class="card">
@@ -315,7 +353,32 @@
 
         </div>
 
-        @if(!$isDosen)
+        <!-- Informasi Berdasarkan Role -->
+        @if($isAdmin)
+
+            <div class="content">
+                <h2>Panel Administrator</h2>
+
+                <p>
+                    Anda login sebagai Administrator.
+                    Melalui dashboard ini, Anda dapat memantau
+                    data pengajuan skripsi dalam sistem SkripsiKu.
+                </p>
+            </div>
+
+        @elseif($isDosen)
+
+            <div class="content">
+                <h2>Pengelolaan Pengajuan Mahasiswa</h2>
+
+                <p>
+                    Periksa daftar pengajuan judul skripsi mahasiswa
+                    dan berikan keputusan persetujuan atau penolakan.
+                </p>
+            </div>
+
+        @else
+
             <div class="content">
                 <h2>Mulai Pengajuan Skripsi</h2>
 
@@ -329,21 +392,18 @@
                     + Ajukan Judul
                 </a>
             </div>
-        @else
-            <div class="content">
-                <h2>Pengelolaan Pengajuan Mahasiswa</h2>
 
-                <p>
-                    Periksa daftar pengajuan judul skripsi mahasiswa
-                    dan berikan keputusan persetujuan atau penolakan.
-                </p>
-            </div>
         @endif
 
+        <!-- Tabel Pengajuan -->
         <div class="content">
 
-            @if($isDosen)
+            @if($isAdmin)
+                <h2>Data Pengajuan Skripsi</h2>
+
+            @elseif($isDosen)
                 <h2>Daftar Seluruh Pengajuan Mahasiswa</h2>
+
             @else
                 <h2>Riwayat Pengajuan Judul</h2>
             @endif
@@ -367,11 +427,17 @@
                             <tr>
                                 <td>{{ $index + 1 }}</td>
 
-                                <td>{{ $pengajuan->nama_mahasiswa }}</td>
+                                <td>
+                                    {{ $pengajuan->nama_mahasiswa }}
+                                </td>
 
-                                <td>{{ $pengajuan->nim }}</td>
+                                <td>
+                                    {{ $pengajuan->nim }}
+                                </td>
 
-                                <td>{{ $pengajuan->judul }}</td>
+                                <td>
+                                    {{ $pengajuan->judul }}
+                                </td>
 
                                 <td>
                                     <span class="status">
@@ -386,7 +452,7 @@
                                         Detail
                                     </a>
 
-                                    @if(!$isDosen && $pengajuan->status === 'Menunggu')
+                                    @if($isMahasiswa && $pengajuan->status === 'Menunggu')
 
                                         <a
                                             href="{{ route('pengajuan.edit', $pengajuan->id) }}"
@@ -399,10 +465,13 @@
                                             method="POST"
                                             style="display:inline;"
                                             onsubmit="return confirm('Apakah kamu yakin ingin menghapus pengajuan ini?')">
+
                                             @csrf
                                             @method('DELETE')
 
-                                            <button type="submit" class="btn-delete">
+                                            <button
+                                                type="submit"
+                                                class="btn-delete">
                                                 Hapus
                                             </button>
                                         </form>
