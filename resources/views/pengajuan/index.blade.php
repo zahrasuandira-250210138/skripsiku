@@ -45,6 +45,19 @@
             background: #8e80f5;
         }
 
+        .logout {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            background: #5145b8;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            text-align: left;
+        }
+
         .main {
             margin-left: 240px;
             padding: 35px;
@@ -59,6 +72,14 @@
 
         .header h1 {
             color: #5145b8;
+        }
+
+        .role {
+            background: #e8e3ff;
+            color: #5145b8;
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-weight: bold;
         }
 
         .welcome {
@@ -136,10 +157,6 @@
             font-size: 13px;
         }
 
-        .btn-detail:hover {
-            background: #4b9de5;
-        }
-
         .success {
             background: #d1fae5;
             color: #065f46;
@@ -195,6 +212,11 @@
 
 <body>
 
+    @php
+        $user = auth()->user();
+        $isDosen = $user->role === 'dosen';
+    @endphp
+
     <div class="sidebar">
         <h2>🎓 SkripsiKu</h2>
 
@@ -202,24 +224,36 @@
             🏠 Dashboard
         </a>
 
-        <a href="{{ route('pengajuan.create') }}">
-            📝 Pengajuan Judul
-        </a>
+        @if(!$isDosen)
+            <a href="{{ route('pengajuan.create') }}">
+                📝 Pengajuan Judul
+            </a>
+        @endif
 
         <a href="{{ route('pengajuan.index') }}">
             📚 Riwayat Pengajuan
         </a>
 
-        <a href="#">
-            👤 Profil Mahasiswa
+        <a href="{{ route('profile.edit') }}">
+            👤 Profil Akun
         </a>
+
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="logout">
+                🚪 Logout
+            </button>
+        </form>
     </div>
 
     <div class="main">
 
         <div class="header">
             <h1>Dashboard</h1>
-            <span>Mahasiswa</span>
+
+            <span class="role">
+                {{ $isDosen ? 'Dosen' : 'Mahasiswa' }}
+            </span>
         </div>
 
         @if(session('success'))
@@ -229,10 +263,19 @@
         @endif
 
         <div class="welcome">
-            <h2>Selamat Datang di SkripsiKu! 👋</h2>
-            <p>
-                Kelola pengajuan judul skripsimu dengan mudah melalui sistem ini.
-            </p>
+            @if($isDosen)
+                <h2>Selamat Datang, {{ $user->name }}! 👋</h2>
+                <p>
+                    Kelola dan periksa pengajuan judul skripsi
+                    mahasiswa melalui sistem SkripsiKu.
+                </p>
+            @else
+                <h2>Selamat Datang, {{ $user->name }}! 👋</h2>
+                <p>
+                    Kelola pengajuan judul skripsimu dengan mudah
+                    melalui sistem SkripsiKu.
+                </p>
+            @endif
         </div>
 
         <div class="cards">
@@ -258,24 +301,38 @@
 
         </div>
 
+        @if(!$isDosen)
+            <div class="content">
+                <h2>Mulai Pengajuan Skripsi</h2>
+
+                <p>
+                    Silakan ajukan judul skripsi yang ingin kamu teliti.
+                    Dosen akan memeriksa dan memberikan keputusan
+                    atas pengajuanmu.
+                </p>
+
+                <a href="{{ route('pengajuan.create') }}" class="btn">
+                    + Ajukan Judul
+                </a>
+            </div>
+        @else
+            <div class="content">
+                <h2>Pengelolaan Pengajuan Mahasiswa</h2>
+
+                <p>
+                    Periksa daftar pengajuan judul skripsi mahasiswa
+                    dan berikan keputusan persetujuan atau penolakan.
+                </p>
+            </div>
+        @endif
+
         <div class="content">
 
-            <h2>Mulai Pengajuan Skripsi</h2>
-
-            <p>
-                Silakan ajukan judul skripsi yang ingin kamu teliti.
-                Dosen akan memeriksa dan memberikan keputusan atas pengajuanmu.
-            </p>
-
-            <a href="{{ route('pengajuan.create') }}" class="btn">
-                + Ajukan Judul
-            </a>
-
-        </div>
-
-        <div class="content">
-
-            <h2>Riwayat Pengajuan Judul</h2>
+            @if($isDosen)
+                <h2>Daftar Seluruh Pengajuan Mahasiswa</h2>
+            @else
+                <h2>Riwayat Pengajuan Judul</h2>
+            @endif
 
             @if($pengajuans->count() > 0)
 
@@ -292,23 +349,15 @@
                     </thead>
 
                     <tbody>
-
                         @foreach($pengajuans as $index => $pengajuan)
-
                             <tr>
                                 <td>{{ $index + 1 }}</td>
 
-                                <td>
-                                    {{ $pengajuan->nama_mahasiswa }}
-                                </td>
+                                <td>{{ $pengajuan->nama_mahasiswa }}</td>
 
-                                <td>
-                                    {{ $pengajuan->nim }}
-                                </td>
+                                <td>{{ $pengajuan->nim }}</td>
 
-                                <td>
-                                    {{ $pengajuan->judul }}
-                                </td>
+                                <td>{{ $pengajuan->judul }}</td>
 
                                 <td>
                                     <span class="status">
@@ -325,9 +374,7 @@
                                     </a>
                                 </td>
                             </tr>
-
                         @endforeach
-
                     </tbody>
                 </table>
 
