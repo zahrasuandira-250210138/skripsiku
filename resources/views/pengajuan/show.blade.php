@@ -159,6 +159,41 @@
             padding-left: 20px;
         }
 
+        /* Tampilan riwayat status */
+        .riwayat-item {
+            background: #f5f3ff;
+            border-left: 4px solid #6c5ce7;
+            padding: 16px;
+            border-radius: 9px;
+            margin-bottom: 15px;
+        }
+
+        .riwayat-item p {
+            margin-bottom: 9px;
+            line-height: 1.5;
+        }
+
+        .riwayat-item small {
+            color: #777;
+        }
+
+        .status-lama {
+            color: #856404;
+            font-weight: bold;
+        }
+
+        .status-baru {
+            color: #5145b8;
+            font-weight: bold;
+        }
+
+        .kosong {
+            background: #f5f3ff;
+            padding: 15px;
+            border-radius: 9px;
+            color: #777;
+        }
+
         @media (max-width: 600px) {
             body {
                 padding: 15px;
@@ -233,54 +268,102 @@
             <p>{{ $pengajuan->catatan_dosen ?? 'Belum ada catatan dari dosen.' }}</p>
         </div>
 
-        {{-- Form perubahan status --}}
+        {{-- Riwayat perubahan status --}}
         <div class="section">
 
-            <h2>📝 Persetujuan Pengajuan</h2>
+            <h2>📚 Riwayat Perubahan Status</h2>
 
-            <form action="{{ route('pengajuan.updateStatus', $pengajuan->id) }}" method="POST">
+            @forelse ($pengajuan->riwayatStatuses->sortByDesc('created_at') as $riwayat)
 
-                @csrf
-                @method('PATCH')
+                <div class="riwayat-item">
 
-                <div class="form-group">
-                    <label for="status">Status Pengajuan</label>
+                    <p>
+                        <strong>Status Sebelumnya:</strong>
+                        <span class="status-lama">
+                            {{ $riwayat->status_sebelumnya ?? 'Belum ada status sebelumnya' }}
+                        </span>
+                    </p>
 
-                    <select name="status" id="status" required>
-                        <option value="Menunggu"
-                            {{ old('status', $pengajuan->status) == 'Menunggu' ? 'selected' : '' }}>
-                            Menunggu
-                        </option>
+                    <p>
+                        <strong>Status Baru:</strong>
+                        <span class="status-baru">
+                            {{ $riwayat->status_baru }}
+                        </span>
+                    </p>
 
-                        <option value="Disetujui"
-                            {{ old('status', $pengajuan->status) == 'Disetujui' ? 'selected' : '' }}>
-                            Disetujui
-                        </option>
+                    <p>
+                        <strong>Catatan Dosen:</strong><br>
+                        {{ $riwayat->catatan_dosen ?? 'Tidak ada catatan.' }}
+                    </p>
 
-                        <option value="Ditolak"
-                            {{ old('status', $pengajuan->status) == 'Ditolak' ? 'selected' : '' }}>
-                            Ditolak
-                        </option>
-                    </select>
+                    <small>
+                        📅 {{ $riwayat->created_at->format('d-m-Y H:i') }}
+                    </small>
+
                 </div>
 
-                <div class="form-group">
-                    <label for="catatan_dosen">Catatan Dosen</label>
+            @empty
 
-                    <textarea
-                        name="catatan_dosen"
-                        id="catatan_dosen"
-                        placeholder="Masukkan catatan atau alasan persetujuan/penolakan..."
-                    >{{ old('catatan_dosen', $pengajuan->catatan_dosen) }}</textarea>
+                <div class="kosong">
+                    Belum ada riwayat perubahan status pengajuan.
                 </div>
 
-                <button type="submit" class="btn btn-simpan">
-                    Simpan Perubahan
-                </button>
-
-            </form>
+            @endforelse
 
         </div>
+
+        {{-- Form perubahan status khusus dosen --}}
+        @if (auth()->user()->role === 'dosen')
+
+            <div class="section">
+
+                <h2>📝 Persetujuan Pengajuan</h2>
+
+                <form action="{{ route('pengajuan.updateStatus', $pengajuan->id) }}" method="POST">
+
+                    @csrf
+                    @method('PATCH')
+
+                    <div class="form-group">
+                        <label for="status">Status Pengajuan</label>
+
+                        <select name="status" id="status" required>
+                            <option value="Menunggu"
+                                {{ old('status', $pengajuan->status) == 'Menunggu' ? 'selected' : '' }}>
+                                Menunggu
+                            </option>
+
+                            <option value="Disetujui"
+                                {{ old('status', $pengajuan->status) == 'Disetujui' ? 'selected' : '' }}>
+                                Disetujui
+                            </option>
+
+                            <option value="Ditolak"
+                                {{ old('status', $pengajuan->status) == 'Ditolak' ? 'selected' : '' }}>
+                                Ditolak
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="catatan_dosen">Catatan Dosen</label>
+
+                        <textarea
+                            name="catatan_dosen"
+                            id="catatan_dosen"
+                            placeholder="Masukkan catatan atau alasan persetujuan/penolakan..."
+                        >{{ old('catatan_dosen', $pengajuan->catatan_dosen) }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-simpan">
+                        Simpan Perubahan
+                    </button>
+
+                </form>
+
+            </div>
+
+        @endif
 
         <a href="{{ route('pengajuan.index') }}" class="btn">
             ← Kembali ke Dashboard

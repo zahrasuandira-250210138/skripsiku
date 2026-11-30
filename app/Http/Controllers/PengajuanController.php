@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Models\Pengajuan;
 
 class PengajuanController extends Controller
@@ -38,7 +39,8 @@ class PengajuanController extends Controller
 
         abort_unless($user, 401);
 
-        $pengajuan = Pengajuan::findOrFail($id);
+        $pengajuan = Pengajuan::with('riwayatStatuses')
+            ->findOrFail($id);
 
         // Mahasiswa hanya boleh melihat pengajuannya sendiri
         if ($user->role === 'mahasiswa') {
@@ -67,7 +69,7 @@ class PengajuanController extends Controller
             ->with('success', 'Pengajuan judul berhasil dikirim!');
     }
 
-    // Mengubah status pengajuan khusus dosen
+    // Mengubah status pengajuan dan menyimpan riwayat perubahan
     public function updateStatus(Request $request, $id)
     {
         abort_unless($request->user()?->role === 'dosen', 403);
@@ -79,10 +81,26 @@ class PengajuanController extends Controller
 
         $pengajuan = Pengajuan::findOrFail($id);
 
-        $pengajuan->update($validated);
+        // Menyimpan status sebelumnya
+        $statusLama = $pengajuan->status;
+
+        // Menyimpan perubahan dan riwayat dalam satu transaksi
+        DB::transaction(function () use ($pengajuan, $validated, $statusLama) {
+
+            $pengajuan->update($validated);
+
+            $pengajuan->riwayatStatuses()->create([
+                'status_sebelumnya' => $statusLama,
+                'status_baru' => $validated['status'],
+                'catatan_dosen' => $validated['catatan_dosen'] ?? null,
+            ]);
+        });
 
         return redirect()
             ->route('pengajuan.show', $id)
-            ->with('success', 'Status pengajuan berhasil diperbarui!');
+            ->with(
+                'success',
+                'Status pengajuan berhasil diperbarui dan riwayat berhasil disimpan!'
+            );
     }
 }

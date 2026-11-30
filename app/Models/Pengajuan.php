@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pengajuan extends Model
 {
@@ -21,5 +22,11 @@ class Pengajuan extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Satu pengajuan dapat memiliki banyak riwayat status
+    public function riwayatStatuses(): HasMany
+    {
+        return $this->hasMany(RiwayatStatus::class);
     }
 }
