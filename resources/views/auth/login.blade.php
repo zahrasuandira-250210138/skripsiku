@@ -1,26 +1,79 @@
-php
 <x-guest-layout>
-    <div class="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-10">
 
-        <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
+    <div style="
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 16px;
+        background: linear-gradient(135deg, #ede9fe, #f5f3ff, #dbeafe);
+    ">
+
+        <div style="
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            padding: 38px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(79, 70, 229, 0.15);
+        ">
 
             <!-- Header -->
-            <div class="text-center mb-8">
-                <h1 class="text-3xl font-bold text-indigo-700">
+            <div style="text-align: center; margin-bottom: 30px;">
+
+                <div style="
+                    width: 65px;
+                    height: 65px;
+                    background: #ede9fe;
+                    border-radius: 18px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin: 0 auto 15px;
+                    font-size: 32px;
+                ">
+                    🎓
+                </div>
+
+                <h1 style="
+                    font-size: 30px;
+                    font-weight: 800;
+                    color: #5145b8;
+                    letter-spacing: 0.5px;
+                ">
                     SkripsiKu
                 </h1>
-                <p class="text-gray-500 mt-2">
+
+                <p style="
+                    color: #777;
+                    font-size: 14px;
+                    margin-top: 7px;
+                ">
                     Sistem Pengajuan Judul Skripsi
                 </p>
+
             </div>
 
-            <h2 class="text-xl font-semibold text-gray-800 text-center">
-                Selamat Datang
-            </h2>
+            <!-- Judul Login -->
+            <div style="text-align: center; margin-bottom: 25px;">
 
-            <p class="text-sm text-gray-500 text-center mt-2 mb-6">
-                Silakan masuk ke akun Anda
-            </p>
+                <h2 style="
+                    font-size: 22px;
+                    font-weight: 700;
+                    color: #292544;
+                ">
+                    Selamat Datang!
+                </h2>
+
+                <p style="
+                    color: #888;
+                    font-size: 14px;
+                    margin-top: 7px;
+                ">
+                    Silakan masuk untuk melanjutkan
+                </p>
+
+            </div>
 
             <!-- Pesan Status -->
             <x-auth-session-status
@@ -34,7 +87,13 @@ php
 
                 <!-- Pilihan Role -->
                 <div>
-                    <label for="role" class="block text-sm font-medium text-gray-700 mb-2">
+                    <label for="role" style="
+                        display: block;
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: #444;
+                        margin-bottom: 8px;
+                    ">
                         Masuk sebagai
                     </label>
 
@@ -42,7 +101,16 @@ php
                         id="role"
                         name="role"
                         required
-                        class="w-full border-gray-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                        style="
+                            width: 100%;
+                            padding: 12px;
+                            border: 1px solid #ddd;
+                            border-radius: 9px;
+                            background: white;
+                            color: #444;
+                            outline: none;
+                            font-size: 14px;
+                        "
                     >
                         <option value="mahasiswa" {{ old('role', 'mahasiswa') == 'mahasiswa' ? 'selected' : '' }}>
                             Mahasiswa
@@ -61,94 +129,171 @@ php
                 </div>
 
                 <!-- Email -->
-                <div class="mt-5">
-                    <x-input-label for="email" value="Email" />
+                <div style="margin-top: 20px;">
 
-                    <x-text-input
+                    <label for="email" style="
+                        display: block;
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: #444;
+                        margin-bottom: 8px;
+                    ">
+                        Email
+                    </label>
+
+                    <input
                         id="email"
-                        class="block mt-1 w-full"
                         type="email"
                         name="email"
-                        :value="old('email')"
+                        value="{{ old('email') }}"
                         required
                         autofocus
                         autocomplete="username"
                         placeholder="Masukkan email"
-                    />
+                        style="
+                            width: 100%;
+                            padding: 12px;
+                            border: 1px solid #ddd;
+                            border-radius: 9px;
+                            font-size: 14px;
+                            outline: none;
+                        "
+                    >
 
                     <x-input-error :messages="$errors->get('email')" class="mt-2" />
+
                 </div>
 
                 <!-- Password -->
-                <div class="mt-4">
-                    <x-input-label for="password" value="Password" />
+                <div style="margin-top: 18px;">
 
-                    <x-text-input
+                    <label for="password" style="
+                        display: block;
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: #444;
+                        margin-bottom: 8px;
+                    ">
+                        Password
+                    </label>
+
+                    <input
                         id="password"
-                        class="block mt-1 w-full"
                         type="password"
                         name="password"
                         required
                         autocomplete="current-password"
                         placeholder="Masukkan password"
-                    />
+                        style="
+                            width: 100%;
+                            padding: 12px;
+                            border: 1px solid #ddd;
+                            border-radius: 9px;
+                            font-size: 14px;
+                            outline: none;
+                        "
+                    >
 
                     <x-input-error :messages="$errors->get('password')" class="mt-2" />
+
                 </div>
 
                 <!-- Remember Me -->
-                <div class="mt-4">
-                    <label for="remember_me" class="inline-flex items-center">
+                <div style="margin-top: 18px;">
+
+                    <label for="remember_me" style="
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        cursor: pointer;
+                    ">
+
                         <input
                             id="remember_me"
                             type="checkbox"
                             name="remember"
                             value="1"
-                            class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
+                            style="
+                                width: 16px;
+                                height: 16px;
+                                accent-color: #6c5ce7;
+                            "
                         >
 
-                        <span class="ms-2 text-sm text-gray-600">
+                        <span style="
+                            font-size: 13px;
+                            color: #666;
+                        ">
                             Ingat saya
                         </span>
+
                     </label>
+
                 </div>
 
                 <!-- Tombol Login -->
-<div style="display: block; width: 100%; margin-top: 28px;">
-    <button
-        type="submit"
-        style="
-            display: block;
-            width: 100%;
-            padding: 14px;
-            background-color: #4f46e5;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            text-align: center;
-            cursor: pointer;
-        "
-    >
-        MASUK KE AKUN
-    </button>
-</div>
+                <div style="margin-top: 27px;">
+
+                    <button
+                        type="submit"
+                        style="
+                            display: block;
+                            width: 100%;
+                            padding: 14px;
+                            background: #6c5ce7;
+                            color: white;
+                            border: none;
+                            border-radius: 10px;
+                            font-size: 15px;
+                            font-weight: 700;
+                            cursor: pointer;
+                            letter-spacing: 0.5px;
+                        "
+                    >
+                        MASUK KE AKUN
+                    </button>
+
+                </div>
 
                 <!-- Link Registrasi -->
-                <div class="text-center mt-6 text-sm text-gray-600">
+                <div style="
+                    text-align: center;
+                    margin-top: 25px;
+                    font-size: 13px;
+                    color: #777;
+                ">
+
                     Belum punya akun?
 
                     <a
                         href="{{ route('register') }}"
-                        class="text-indigo-600 font-semibold hover:underline"
+                        style="
+                            color: #6c5ce7;
+                            font-weight: 700;
+                            text-decoration: none;
+                        "
                     >
                         Daftar sebagai mahasiswa
                     </a>
+
                 </div>
 
             </form>
 
+            <!-- Footer -->
+            <div style="
+                text-align: center;
+                margin-top: 30px;
+                padding-top: 18px;
+                border-top: 1px solid #eee;
+                color: #aaa;
+                font-size: 11px;
+            ">
+                © {{ date('Y') }} SkripsiKu. All Rights Reserved.
+            </div>
+
         </div>
+
     </div>
+
 </x-guest-layout>

@@ -15,9 +15,11 @@ class PengajuanController extends Controller
 
         abort_unless($user, 401);
 
-        if ($user->role === 'dosen') {
+        if (in_array($user->role, ['dosen', 'admin'])) {
+            // Dosen dan Admin melihat seluruh pengajuan
             $pengajuans = Pengajuan::latest()->get();
         } else {
+            // Mahasiswa hanya melihat pengajuannya sendiri
             $pengajuans = $user->pengajuans()->latest()->get();
         }
 
@@ -76,9 +78,11 @@ class PengajuanController extends Controller
 
         $pengajuan = $user->pengajuans()->findOrFail($id);
 
-        // Pengajuan yang sudah diproses tidak boleh diedit
-        abort_unless($pengajuan->status === 'Menunggu', 403,
-            'Pengajuan yang sudah diproses tidak dapat diedit.');
+        abort_unless(
+            $pengajuan->status === 'Menunggu',
+            403,
+            'Pengajuan yang sudah diproses tidak dapat diedit.'
+        );
 
         return view('pengajuan.edit', compact('pengajuan'));
     }
@@ -92,8 +96,11 @@ class PengajuanController extends Controller
 
         $pengajuan = $user->pengajuans()->findOrFail($id);
 
-        abort_unless($pengajuan->status === 'Menunggu', 403,
-            'Pengajuan yang sudah diproses tidak dapat diedit.');
+        abort_unless(
+            $pengajuan->status === 'Menunggu',
+            403,
+            'Pengajuan yang sudah diproses tidak dapat diedit.'
+        );
 
         $validated = $request->validate([
             'nama_mahasiswa' => 'required|string|max:255',
@@ -118,9 +125,11 @@ class PengajuanController extends Controller
 
         $pengajuan = $user->pengajuans()->findOrFail($id);
 
-        // Hanya pengajuan yang masih menunggu boleh dihapus
-        abort_unless($pengajuan->status === 'Menunggu', 403,
-            'Pengajuan yang sudah diproses tidak dapat dihapus.');
+        abort_unless(
+            $pengajuan->status === 'Menunggu',
+            403,
+            'Pengajuan yang sudah diproses tidak dapat dihapus.'
+        );
 
         $pengajuan->delete();
 
@@ -144,7 +153,6 @@ class PengajuanController extends Controller
         $statusLama = $pengajuan->status;
 
         DB::transaction(function () use ($pengajuan, $validated, $statusLama) {
-
             $pengajuan->update($validated);
 
             $pengajuan->riwayatStatuses()->create([

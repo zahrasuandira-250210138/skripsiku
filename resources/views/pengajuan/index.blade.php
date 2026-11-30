@@ -259,6 +259,12 @@
             @endif
         </a>
 
+        @if($isAdmin)
+            <a href="{{ route('admin.dosen.index') }}">
+                👨‍🏫 Kelola Dosen
+            </a>
+        @endif
+
         <a href="{{ route('profile.edit') }}">
             👤 Profil Akun
         </a>
@@ -314,13 +320,11 @@
                     Selamat datang di panel Administrator SkripsiKu.
                     Kelola pengguna dan pantau aktivitas sistem.
                 </p>
-
             @elseif($isDosen)
                 <p>
                     Kelola dan periksa pengajuan judul skripsi
                     mahasiswa melalui sistem SkripsiKu.
                 </p>
-
             @else
                 <p>
                     Kelola pengajuan judul skripsimu dengan mudah
@@ -364,6 +368,10 @@
                     Melalui dashboard ini, Anda dapat memantau
                     data pengajuan skripsi dalam sistem SkripsiKu.
                 </p>
+
+                <a href="{{ route('admin.dosen.index') }}" class="btn">
+                    👨‍🏫 Kelola Akun Dosen
+                </a>
             </div>
 
         @elseif($isDosen)
@@ -400,10 +408,8 @@
 
             @if($isAdmin)
                 <h2>Data Pengajuan Skripsi</h2>
-
             @elseif($isDosen)
                 <h2>Daftar Seluruh Pengajuan Mahasiswa</h2>
-
             @else
                 <h2>Riwayat Pengajuan Judul</h2>
             @endif
@@ -427,17 +433,11 @@
                             <tr>
                                 <td>{{ $index + 1 }}</td>
 
-                                <td>
-                                    {{ $pengajuan->nama_mahasiswa }}
-                                </td>
+                                <td>{{ $pengajuan->nama_mahasiswa }}</td>
 
-                                <td>
-                                    {{ $pengajuan->nim }}
-                                </td>
+                                <td>{{ $pengajuan->nim }}</td>
 
-                                <td>
-                                    {{ $pengajuan->judul }}
-                                </td>
+                                <td>{{ $pengajuan->judul }}</td>
 
                                 <td>
                                     <span class="status">
