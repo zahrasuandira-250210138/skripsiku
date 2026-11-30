@@ -147,14 +147,28 @@
             background: #5145b8;
         }
 
-        .btn-detail {
+        .btn-detail, .btn-edit, .btn-delete {
             display: inline-block;
-            background: #74b9ff;
             color: white;
-            padding: 8px 14px;
+            padding: 8px 12px;
+            border: none;
             border-radius: 7px;
             text-decoration: none;
             font-size: 13px;
+            cursor: pointer;
+            margin: 2px;
+        }
+
+        .btn-detail {
+            background: #74b9ff;
+        }
+
+        .btn-edit {
+            background: #6c5ce7;
+        }
+
+        .btn-delete {
+            background: #ef4444;
         }
 
         .success {
@@ -169,7 +183,7 @@
             width: 100%;
             border-collapse: collapse;
             margin-top: 15px;
-            min-width: 750px;
+            min-width: 850px;
         }
 
         th, td {
@@ -263,14 +277,14 @@
         @endif
 
         <div class="welcome">
+            <h2>Selamat Datang, {{ $user->name }}! 👋</h2>
+
             @if($isDosen)
-                <h2>Selamat Datang, {{ $user->name }}! 👋</h2>
                 <p>
                     Kelola dan periksa pengajuan judul skripsi
                     mahasiswa melalui sistem SkripsiKu.
                 </p>
             @else
-                <h2>Selamat Datang, {{ $user->name }}! 👋</h2>
                 <p>
                     Kelola pengajuan judul skripsimu dengan mudah
                     melalui sistem SkripsiKu.
@@ -368,10 +382,32 @@
                                 <td>
                                     <a
                                         href="{{ route('pengajuan.show', $pengajuan->id) }}"
-                                        class="btn-detail"
-                                    >
+                                        class="btn-detail">
                                         Detail
                                     </a>
+
+                                    @if(!$isDosen && $pengajuan->status === 'Menunggu')
+
+                                        <a
+                                            href="{{ route('pengajuan.edit', $pengajuan->id) }}"
+                                            class="btn-edit">
+                                            Edit
+                                        </a>
+
+                                        <form
+                                            action="{{ route('pengajuan.destroy', $pengajuan->id) }}"
+                                            method="POST"
+                                            style="display:inline;"
+                                            onsubmit="return confirm('Apakah kamu yakin ingin menghapus pengajuan ini?')">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="btn-delete">
+                                                Hapus
+                                            </button>
+                                        </form>
+
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

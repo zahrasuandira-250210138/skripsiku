@@ -4,24 +4,20 @@ use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman utama
 Route::get('/', function () {
     return redirect()->route('dashboard');
 });
 
-// Dashboard setelah login
 Route::get('/dashboard', function () {
     return redirect()->route('pengajuan.index');
 })->middleware('auth')->name('dashboard');
 
-// Halaman yang membutuhkan login
 Route::middleware('auth')->group(function () {
 
-    // Pengajuan untuk mahasiswa dan dosen
     Route::get('/pengajuan', [PengajuanController::class, 'index'])
         ->name('pengajuan.index');
 
-    // Khusus mahasiswa
+    // Fitur khusus mahasiswa
     Route::middleware('role:mahasiswa')->group(function () {
 
         Route::get('/pengajuan/create', [PengajuanController::class, 'create'])
@@ -29,18 +25,30 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/pengajuan', [PengajuanController::class, 'store'])
             ->name('pengajuan.store');
+
+        // Edit pengajuan
+        Route::get('/pengajuan/{id}/edit', [PengajuanController::class, 'edit'])
+            ->name('pengajuan.edit');
+
+        // Simpan perubahan pengajuan
+        Route::put('/pengajuan/{id}', [PengajuanController::class, 'update'])
+            ->name('pengajuan.update');
+
+        // Hapus pengajuan
+        Route::delete('/pengajuan/{id}', [PengajuanController::class, 'destroy'])
+            ->name('pengajuan.destroy');
     });
 
     // Detail pengajuan
     Route::get('/pengajuan/{id}', [PengajuanController::class, 'show'])
         ->name('pengajuan.show');
 
-    // Khusus dosen
+    // Perubahan status khusus dosen
     Route::patch('/pengajuan/{id}/status', [PengajuanController::class, 'updateStatus'])
         ->middleware('role:dosen')
         ->name('pengajuan.updateStatus');
 
-    // Profil pengguna
+    // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 
@@ -51,5 +59,4 @@ Route::middleware('auth')->group(function () {
         ->name('profile.destroy');
 });
 
-// Route login dan registrasi Breeze
 require __DIR__.'/auth.php';

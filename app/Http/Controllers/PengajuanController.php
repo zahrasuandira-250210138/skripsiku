@@ -32,25 +32,7 @@ class PengajuanController extends Controller
         return view('pengajuan.create');
     }
 
-    // Menampilkan detail pengajuan
-    public function show(Request $request, $id)
-    {
-        $user = $request->user();
-
-        abort_unless($user, 401);
-
-        $pengajuan = Pengajuan::with('riwayatStatuses')
-            ->findOrFail($id);
-
-        // Mahasiswa hanya boleh melihat pengajuannya sendiri
-        if ($user->role === 'mahasiswa') {
-            abort_unless($pengajuan->user_id === $user->id, 403);
-        }
-
-        return view('pengajuan.show', compact('pengajuan'));
-    }
-
-    // Menyimpan pengajuan dengan ID akun mahasiswa
+    // Menyimpan pengajuan baru
     public function store(Request $request)
     {
         abort_unless($request->user()?->role === 'mahasiswa', 403);
@@ -69,7 +51,85 @@ class PengajuanController extends Controller
             ->with('success', 'Pengajuan judul berhasil dikirim!');
     }
 
-    // Mengubah status pengajuan dan menyimpan riwayat perubahan
+    // Menampilkan detail pengajuan
+    public function show(Request $request, $id)
+    {
+        $user = $request->user();
+
+        abort_unless($user, 401);
+
+        $pengajuan = Pengajuan::with('riwayatStatuses')->findOrFail($id);
+
+        if ($user->role === 'mahasiswa') {
+            abort_unless($pengajuan->user_id === $user->id, 403);
+        }
+
+        return view('pengajuan.show', compact('pengajuan'));
+    }
+
+    // Menampilkan form edit pengajuan
+    public function edit(Request $request, $id)
+    {
+        $user = $request->user();
+
+        abort_unless($user?->role === 'mahasiswa', 403);
+
+        $pengajuan = $user->pengajuans()->findOrFail($id);
+
+        // Pengajuan yang sudah diproses tidak boleh diedit
+        abort_unless($pengajuan->status === 'Menunggu', 403,
+            'Pengajuan yang sudah diproses tidak dapat diedit.');
+
+        return view('pengajuan.edit', compact('pengajuan'));
+    }
+
+    // Memperbarui pengajuan
+    public function update(Request $request, $id)
+    {
+        $user = $request->user();
+
+        abort_unless($user?->role === 'mahasiswa', 403);
+
+        $pengajuan = $user->pengajuans()->findOrFail($id);
+
+        abort_unless($pengajuan->status === 'Menunggu', 403,
+            'Pengajuan yang sudah diproses tidak dapat diedit.');
+
+        $validated = $request->validate([
+            'nama_mahasiswa' => 'required|string|max:255',
+            'nim' => 'required|string|max:50',
+            'judul' => 'required|string|max:255',
+            'deskripsi' => 'required|string',
+        ]);
+
+        $pengajuan->update($validated);
+
+        return redirect()
+            ->route('pengajuan.show', $id)
+            ->with('success', 'Pengajuan berhasil diperbarui!');
+    }
+
+    // Menghapus pengajuan
+    public function destroy(Request $request, $id)
+    {
+        $user = $request->user();
+
+        abort_unless($user?->role === 'mahasiswa', 403);
+
+        $pengajuan = $user->pengajuans()->findOrFail($id);
+
+        // Hanya pengajuan yang masih menunggu boleh dihapus
+        abort_unless($pengajuan->status === 'Menunggu', 403,
+            'Pengajuan yang sudah diproses tidak dapat dihapus.');
+
+        $pengajuan->delete();
+
+        return redirect()
+            ->route('pengajuan.index')
+            ->with('success', 'Pengajuan berhasil dihapus!');
+    }
+
+    // Mengubah status dan menyimpan riwayat perubahan
     public function updateStatus(Request $request, $id)
     {
         abort_unless($request->user()?->role === 'dosen', 403);
@@ -81,10 +141,8 @@ class PengajuanController extends Controller
 
         $pengajuan = Pengajuan::findOrFail($id);
 
-        // Menyimpan status sebelumnya
         $statusLama = $pengajuan->status;
 
-        // Menyimpan perubahan dan riwayat dalam satu transaksi
         DB::transaction(function () use ($pengajuan, $validated, $statusLama) {
 
             $pengajuan->update($validated);
