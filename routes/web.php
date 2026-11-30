@@ -1,20 +1,20 @@
 <?php
 
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PengajuanController;
 
-Route::get('/', [PengajuanController::class, 'index'])
-    ->name('pengajuan.index');
+Route::get('/', function () {
+    return view('welcome');
+});
 
-Route::get('/pengajuan/create', [PengajuanController::class, 'create'])
-    ->name('pengajuan.create');
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::post('/pengajuan', [PengajuanController::class, 'store'])
-    ->name('pengajuan.store');
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
-Route::get('/pengajuan/{id}', [PengajuanController::class, 'show'])
-    ->name('pengajuan.show');
-
-// Mengubah status pengajuan
-Route::patch('/pengajuan/{id}/status', [PengajuanController::class, 'updateStatus'])
-    ->name('pengajuan.updateStatus');
+require __DIR__.'/auth.php';
